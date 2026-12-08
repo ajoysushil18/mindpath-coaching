@@ -138,9 +138,9 @@ export default function App() {
 
         <section id="founder" className="founder">
           <div className="wrap split">
-            <img src="/images/sir.jpg" alt="অজয় সুশীল" loading="lazy" />
+            <img src="/images/sir.jpg" alt="Ajoy sushil" loading="lazy" />
             <div>
-              <h3>অজয় সুশীল</h3>
+              <h3>Ajoy sushil</h3>
               <div className="role">প্রতিষ্ঠাতা ও প্রধান শিক্ষক</div>
               <p>ডিপ্লোমা ইন কম্পিউটার সায়েন্স, চট্টগ্রাম পলিটেকনিক ইনস্টিটিউট।</p>
               <p style={{ marginTop: 12 }}>MindPath Academy শুরু হয়েছে একটি লক্ষ্য নিয়ে: শিক্ষার্থী যেন বিষয়টা বুঝে শেখে, শুধু পরীক্ষার জন্য নয়, ভবিষ্যতের জন্যও।</p>
