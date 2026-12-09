@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 const WA_NUMBER = '8801560058412'
 const WA_LINK = `https://wa.me/${WA_NUMBER}`
@@ -29,6 +29,64 @@ const links = [
   ['contact', 'যোগাযোগ'],
 ]
 
+const teachers = [
+  {
+    name: 'Apon Sir', full: 'Zahid Hossain Apon', img: '/images/apon.jpg',
+    tags: ['ক্লাস ৬-৮ (সকল বিষয়)', 'ক্লাস ৯-১০ কমার্স'],
+    edu: 'BBA (Management) শিক্ষার্থী, সরকারি কমার্স কলেজ, চট্টগ্রাম',
+  },
+  {
+    name: 'Arman Sir', full: '', img: '/images/arman.jpg',
+    tags: ['ক্লাস ৬-৮ (সকল বিষয়)', 'ক্লাস ৯-১০ বাংলা'],
+    edu: 'ডিপ্লোমা ইন কম্পিউটার সায়েন্স এন্ড ইঞ্জিনিয়ারিং, চট্টগ্রাম পলিটেকনিক ইনস্টিটিউট',
+  },
+]
+
+const CODE = '#include <stdio.h>\n\nint main() {\n    printf("Hello, MindPath!");\n    return 0;\n}'
+const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function Count({ to }) {
+  const [n, setN] = useState(0)
+  const ref = useRef(null)
+  useEffect(() => {
+    if (reduce()) { setN(to); return }
+    let t
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      let i = 0
+      t = setInterval(() => { i++; setN(i); if (i >= to) clearInterval(t) }, 350)
+    })
+    io.observe(ref.current)
+    return () => { io.disconnect(); clearInterval(t) }
+  }, [to])
+  return <span ref={ref}>{n.toLocaleString('bn-BD')}</span>
+}
+
+function Terminal() {
+  const [n, setN] = useState(() => (reduce() ? CODE.length : 0))
+  const ref = useRef(null)
+  useEffect(() => {
+    let t
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      t = setInterval(() => setN((v) => {
+        if (v >= CODE.length) { clearInterval(t); return v }
+        return v + 1
+      }), 55)
+    })
+    io.observe(ref.current)
+    return () => { io.disconnect(); clearInterval(t) }
+  }, [])
+  return (
+    <div className="term" ref={ref} aria-label="C প্রোগ্রামের উদাহরণ">
+      <div className="dots"><i /><i /><i /></div>
+      <pre>{CODE.slice(0, n)}<span className="caret" /></pre>
+    </div>
+  )
+}
+
 function WhatsAppIcon() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -39,6 +97,31 @@ function WhatsAppIcon() {
 
 export default function App() {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState('')
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 30)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    const els = [...document.querySelectorAll('section h2, .lead, .fee, .batch, .tcard, form, .contact-list li, .split > img, .founder h3')]
+    els.forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = `${(i % 4) * 80}ms` })
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return
+      e.target.classList.add('in')
+      io.unobserve(e.target)
+      setTimeout(() => { e.target.style.transitionDelay = '' }, 1000)
+    }), { threshold: 0.15 })
+    els.forEach((el) => io.observe(el))
+
+    const so = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) setActive(e.target.id)
+    }), { rootMargin: '-45% 0px -50% 0px' })
+    document.querySelectorAll('main section[id]').forEach((sec) => so.observe(sec))
+
+    return () => { window.removeEventListener('scroll', onScroll); io.disconnect(); so.disconnect() }
+  }, [])
   const [form, setForm] = useState({ name: '', cls: courses[0].name, phone: '' })
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
@@ -51,7 +134,7 @@ export default function App() {
 
   return (
     <>
-      <header className="nav">
+      <header className={`nav${scrolled ? ' sm' : ''}`}>
         <div className="wrap">
           <a href="#top" aria-label="MindPath Academy">
             <img src="/images/logo.jpg" alt="MindPath Academy" />
@@ -61,7 +144,7 @@ export default function App() {
           </button>
           <ul className={open ? 'open' : ''} onClick={() => setOpen(false)}>
             {links.map(([id, label]) => (
-              <li key={id}><a href={`#${id}`}>{label}</a></li>
+              <li key={id}><a href={`#${id}`} className={active === id ? 'on' : ''}>{label}</a></li>
             ))}
           </ul>
         </div>
@@ -79,8 +162,8 @@ export default function App() {
             </div>
             <div className="facts">
               <div><b>৬-১০ ও ইন্টার</b>ক্লাস</div>
-              <div><b>৩টি</b>আলাদা ব্যাচ</div>
-              <div><b>ICT</b>বিশেষ ফোকাস</div>
+              <div><b><Count to={3} />টি</b>আলাদা ব্যাচ</div>
+              <div><b><Count to={3} /> জন</b>শিক্ষক</div>
             </div>
           </div>
         </section>
@@ -131,6 +214,7 @@ export default function App() {
                 <li>Control Structures ও Functions</li>
                 <li>সপ্তাহে ৪ দিন ক্লাস, ৫:৩০ - ৭:০০</li>
               </ul>
+              <Terminal />
               <a className="btn" href="#join">ICT ব্যাচে ভর্তি হোন</a>
             </div>
           </div>
@@ -138,12 +222,32 @@ export default function App() {
 
         <section id="founder" className="founder">
           <div className="wrap split">
-            <img src="/images/sir.jpg" alt="Ajoy sushil" loading="lazy" />
+            <img src="/images/sir.jpg" alt="অজয় সুশীল" loading="lazy" />
             <div>
-              <h3>Ajoy sushil</h3>
+              <h3>অজয় সুশীল</h3>
               <div className="role">প্রতিষ্ঠাতা ও প্রধান শিক্ষক</div>
               <p>ডিপ্লোমা ইন কম্পিউটার সায়েন্স, চট্টগ্রাম পলিটেকনিক ইনস্টিটিউট।</p>
               <p style={{ marginTop: 12 }}>MindPath Academy শুরু হয়েছে একটি লক্ষ্য নিয়ে: শিক্ষার্থী যেন বিষয়টা বুঝে শেখে, শুধু পরীক্ষার জন্য নয়, ভবিষ্যতের জন্যও।</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="team" className="team">
+          <div className="wrap">
+            <h2>আমাদের অন্য শিক্ষকরা</h2>
+            <p className="lead">ক্লাস ৬ থেকে ১০, প্রতিটি স্তরের জন্য আলাদা শিক্ষক।</p>
+            <div className="tgrid">
+              {teachers.map((t) => (
+                <article className="tcard" key={t.name}>
+                  <div className="timg"><img src={t.img} alt={t.name} loading="lazy" /></div>
+                  <div className="body">
+                    <h3>{t.name}</h3>
+                    {t.full && <small>{t.full}</small>}
+                    <div className="tags">{t.tags.map((x) => <span key={x}>{x}</span>)}</div>
+                    <p>{t.edu}</p>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
