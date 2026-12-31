@@ -35,11 +35,7 @@ const teachers = [
     tags: ['ক্লাস ৬-৮ (সকল বিষয়)', 'ক্লাস ৯-১০ কমার্স'],
     edu: 'BBA (Management) শিক্ষার্থী, সরকারি কমার্স কলেজ, চট্টগ্রাম',
   },
-  {
-    name: 'Arman Sir', full: '', img: '/images/arman.jpg',
-    tags: ['ক্লাস ৬-৮ (সকল বিষয়)', 'ক্লাস ৯-১০ বাংলা'],
-    edu: 'ডিপ্লোমা ইন কম্পিউটার সায়েন্স এন্ড ইঞ্জিনিয়ারিং, চট্টগ্রাম পলিটেকনিক ইনস্টিটিউট',
-  },
+ 
 ]
 
 const CODE = '#include <stdio.h>\n\nint main() {\n    printf("Hello, MindPath!");\n    return 0;\n}'
@@ -163,7 +159,7 @@ export default function App() {
             <div className="facts">
               <div><b>৬-১০ ও ইন্টার</b>ক্লাস</div>
               <div><b><Count to={3} />টি</b>আলাদা ব্যাচ</div>
-              <div><b><Count to={3} /> জন</b>শিক্ষক</div>
+              <div><b><Count to={2} /> জন</b>শিক্ষক</div>
             </div>
           </div>
         </section>
